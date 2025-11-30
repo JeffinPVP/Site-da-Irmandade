@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <title>Editor de Código</title>
+    
+    <style>
+      
+      body{
+        background: linear-gradient(45deg, cyan, yellow);
+        font-family: Arial;
+        text-align: center;
+      }
+      .box{
+        font-family: Arial;
+        background-color: rgba(200,200,200,5);
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        padding: 60px;
+        border-radius: 15px;
+        color: white;
+        width: 400px;
+        text-align:center;
+      }
+      h1{
+        color: black;
+      }
+      h2{
+        color: black;
+      }
+      button{
+        height: 30px;
+        width: 150px;
+        background-color: cyan;
+        border-radius: 5px;
+      }
+      
+    </style>
+  </head>
+  <body>
+<body>
+    <div class="VoltDiv" id="VoltarDiv">
+      <button class="VoltarCalc" id="VoltarCalculadora" onclick="window.location.href='Painel.html'">Voltar</button>
+    </div>
+    <h1>Escritor de Código</h1>
+    <div class="box" style="padding: 60px; border: 1px solid #ccc;">
+      <h2>Escreva seu código aqui ou importe um arquivo ".TXT"</h2>
+      
+      <textarea id="filename" placeholder="Nome do arquivo (sem extensão)" style="width: 100%; height: 40px;"></textarea>
+      <br><br>
+      
+      <select id="filetype" style="width: 100%; height: 30px;">
+        <option value="html">html</option>
+        <option value="css">css</option>
+        <option value="js">js</option>
+        <option value="py">py</option>
+        <option value="txt" selected>txt</option>
+      </select>
+      <br><br>
+      
+      <textarea id="editor" style="width: 100%; height: 150px;"></textarea>
+      <br><br>
+      
+      <button onclick="salvarArquivo()">Salvar Arquivo</button>
+      &nbsp; &nbsp; &nbsp;
+      <button onclick="document.getElementById('inputFile').click()">Carregar arquivo .txt</button>
+      
+      <input type="file" id="inputFile" accept=".txt" style="display:none" onchange="carregarArquivo(event)">
+    </div>
+
+      <script>
+    function salvarArquivo() {
+        const texto = document.getElementById("editor").value;
+        let nome = document.getElementById("filename").value.trim();
+        const tipo = document.getElementById("filetype").value;
+    
+        if (!nome) nome = "arquivo";
+    
+        const nomeFinal = `${nome}.${tipo}`;
+    
+        const blob = new Blob([texto], { type: "text/plain" });
+        const link = document.createElement("a");
+    
+        link.href = URL.createObjectURL(blob);
+        link.download = nomeFinal;
+        link.click();
+    }
+    
+    function carregarArquivo(event) {
+        const arquivo = event.target.files[0];
+        if (!arquivo) return;
+    
+        const leitor = new FileReader();
+        leitor.onload = function(e) {
+            document.getElementById("editor").value = e.target.result;
+    
+            const nome = arquivo.name;
+            const partes = nome.split(".");
+            const ext = partes.pop();
+            const base = partes.join(".");
+    
+            document.getElementById("filename").value = base;
+            
+            const select = document.getElementById("filetype");
+            if ([...select.options].some(opt => opt.value === ext)) {
+                select.value = ext;
+            }
+        };
+        leitor.readAsText(arquivo);
+    }
+    </script>
+  </body>
+</html>
+

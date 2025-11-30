@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <title>Site Irmandade</title>
+    <style>
+      body{
+        background: linear-gradient(45deg, cyan, white);
+        font-family: Arial;
+      }  
+      h1{
+        text-align: center;
+        color: black;
+      }
+      h2{
+        color: black;
+      }
+      .Box{
+        background-color: rgba(255,255,255,0.9);
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        padding: 60px;
+        border-radius: 15px;
+        color: white;
+        width: 260px;
+        text-align:center;
+      }
+      input{
+        padding: 10px;
+        outline: none;
+        font-size: 15px;
+        width: 92%;
+      }
+      button{
+        background-color: dodgerblue;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 10px;
+        color:white;
+        font-size: 15px;
+        margin-top:10px;
+      }
+      button:hover{
+        background-color: deepskyblue;
+        cursor: pointer;
+      }
+      .progress {cursor: progress;}
+    </style>
+  </head>
+  <body>
+    <h1><strong>Site da Irmandade</strong></h1>
+    <div class="Box" id="Login">
+      <h2>Entrar</h2>
+      <input type="password" id="IDSENHA" placeholder="Digite a senha" />
+      <button onclick="verificarSenha()">Entrar</button>
+      <p id="msg"></p>
+    </div>
+    <script>
+      
+      const SENHA_CORRETA = '#Irmandade#';
+
+      function verificarSenha() {
+        const senha = document.getElementById('IDSENHA').value;
+        const msg = document.getElementById('msg');
+
+        if (senha === SENHA_CORRETA) {
+          msg.style.color = 'lime';
+          msg.textContent = 'Acesso liberado!';
+
+          setTimeout(() => {
+            window.location.href = "Painel.html";
+          }, 800);
+
+        } else {
+          msg.style.color = 'red';
+          msg.textContent = 'Senha incorreta.';
+          alert('Senha incorreta! Tente novamente!')
+        }
+        
+      }
+      
+    </script>
+  </body>
+</html>

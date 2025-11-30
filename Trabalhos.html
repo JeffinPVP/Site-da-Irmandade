@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Agenda de Trabalhos</title>
+<style>
+  body{
+    background: linear-gradient(45deg, cyan, white);
+    font-family: Arial;
+  }
+  :root{
+    --bg:#f6f8fa; --card:#ffffff; --accent:#0b84ff; --muted:#6b7280;
+    --success:#16a34a; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  .wrap{max-width:980px;margin:20px auto;padding:18px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+  h1{font-size:20px;margin:0}
+  .toolbar{display:flex;gap:8px;align-items:center}
+  .btn{background:var(--accent);color:#fff;padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,132,255,0.14)}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 20px rgba(12,18,31,0.06);margin-top:14px}
+  form.grid{display:grid;grid-template-columns:1fr 180px;gap:10px;align-items:end}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type="text"], input[type="date"], input[type="time"], select, textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb;font-size:14px}
+  textarea{min-height:68px;resize:vertical}
+  .controls{display:flex;gap:8px;align-items:center}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pill{padding:6px 8px;border-radius:999px;background:#f3f4f6;border:1px solid #e8eaed;font-size:13px;cursor:pointer}
+  .pill.active{background:var(--accent);color:#fff;border-color:transparent}
+  .list{margin-top:12px;display:grid;gap:10px}
+  .task{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;border:1px solid #eff2f5;background:linear-gradient(to bottom,#fff,#fbfdff)}
+  .task .left{display:flex;gap:10px;align-items:flex-start}
+  .dot{width:12px;height:12px;border-radius:999px;margin-top:6px}
+  .meta{font-size:13px;color:var(--muted)}
+  .title{font-weight:600}
+  .actions{display:flex;gap:6px;align-items:center}
+  .small{font-size:12px;color:var(--muted)}
+  .completed .title{text-decoration:line-through;color:var(--muted)}
+  footer{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
+  @media (max-width:720px){
+    form.grid{grid-template-columns:1fr; }
+    .toolbar{flex-direction:column;align-items:flex-start}
+  }
+  .VoltarCalc{
+      background-color: dodgerblue;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 10px;
+        color:white;
+        font-size: 15px;
+        margin-top:10px;
+    }
+    .VoltDiv{
+      background-color: rgba(255,255,255,0.9);
+        position: absolute;
+        top: 5%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        padding: 30px;
+        border-radius: 15px;
+        color: white;
+        width: 260px;
+        text-align:center;
+    }
+</style>
+</head>
+<body>
+  <div class="VoltDiv" id="VoltarDiv">
+    <button class="VoltarCalc" id="VoltarCalculadora" onclick="window.location.href='Painel.html'">Voltar</button>
+  </div>
+  <div class="wrap">
+    <header>
+      <h1>Agenda de Trabalhos</h1>
+      <div class="toolbar">
+        <button id="notifyBtn" class="btn ghost">Ativar lembretes</button>
+        <button id="exportBtn" class="btn">Exportar</button>
+        <button id="importBtn" class="btn ghost">Importar</button>
+      </div>
+    </header>
+
+    <div class="card" aria-live="polite">
+      <form id="taskForm" class="grid" autocomplete="off">
+        <div>
+          <label for="title">Título</label>
+          <input id="title" type="text" placeholder="Ex: Trabalho de Química" required />
+        </div>
+
+        <div>
+          <label for="subject">Disciplina</label>
+          <input id="subject" type="text" placeholder="Ex: Química" />
+        </div>
+
+        <div>
+          <label for="date">Data</label>
+          <input id="date" type="date" />
+        </div>
+
+        <div>
+          <label for="time">Hora</label>
+          <input id="time" type="time" />
+        </div>
+
+        <div>
+          <label for="priority">Prioridade</label>
+          <select id="priority">
+            <option value="low">Baixa</option>
+            <option value="medium" selected>Média</option>
+            <option value="high">Alta</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="desc">Descrição (opcional)</label>
+          <textarea id="desc" placeholder="Apresentação de slides, Relatórios, Vídeos..."></textarea>
+        </div>
+
+        <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end">
+          <button type="submit" class="btn">Adicionar trabalho</button>
+          <button id="clearBtn" type="button" class="btn ghost">Limpar</button>
+        </div>
+      </form>
+
+      <div class="filters">
+        <div>
+          <label class="small">Filtro por disciplina</label>
+          <input id="filterSubject" type="text" placeholder="Filtrar por disciplina..." />
+        </div>
+        <div>
+          <label class="small">Status</label>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button class="pill active" data-status="all">Todas</button>
+            <button class="pill" data-status="pending">Pendentes</button>
+            <button class="pill" data-status="done">Concluídas</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="small">Ordenar</label>
+          <select id="sortBy">
+            <option value="date">Data (próxima)</option>
+            <option value="priority">Prioridade</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="list card" id="taskList" style="margin-top:12px"></div>
+    </div>
+
+    <footer>
+      Use o botão "Ativar lembretes" para permitir notificações (funciona enquanto a página estiver aberta). Seus dados ficam salvos no navegador.
+    </footer>
+  </div>
+
+<script>
+/* Agenda Escolar - single-file app
+   - Persistência: localStorage (key: school_agenda_v1)
+   - Notificações: Notification API (enquanto a página estiver aberta)
+*/
+
+const STORAGE_KEY = 'school_agenda_v1';
+let tasks = []; // cada tarefa: {id, title, subject, date (YYYY-MM-DD), time (HH:MM), priority, desc, done, createdAt}
+let notificationEnabled = false;
+const taskListEl = document.getElementById('taskList');
+const form = document.getElementById('taskForm');
+const notifyBtn = document.getElementById('notifyBtn');
+const exportBtn = document.getElementById('exportBtn');
+const importBtn = document.getElementById('importBtn');
+const clearBtn = document.getElementById('clearBtn');
+const filterSubject = document.getElementById('filterSubject');
+const statusPills = document.querySelectorAll('.pill[data-status]');
+const sortBy = document.getElementById('sortBy');
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) tasks = JSON.parse(raw);
+  } catch(e){ tasks = []; console.error('erro ao carregar',e); }
+  scheduleAllReminders();
+  render();
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function addTask(data){
+  const t = {...data, id: uid(), done:false, createdAt: new Date().toISOString()};
+  tasks.push(t);
+  save();
+  scheduleReminderFor(t);
+  render();
+}
+
+function updateTask(id, patch){
+  tasks = tasks.map(t=> t.id===id? {...t, ...patch}:t);
+  save();
+  scheduleAllReminders();
+  render();
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  save();
+  render();
+}
+
+function toggleDone(id){
+  const t = tasks.find(x=>x.id===id);
+  if(t) updateTask(id, {done: !t.done});
+}
+
+function formatDateLabel(d, time){
+  if(!d) return time || 'Sem prazo';
+  const date = new Date(d + (time? 'T' + time : 'T00:00'));
+  return date.toLocaleString();
+}
+
+function render(){
+  // filters
+  const subjFilter = filterSubject.value.trim().toLowerCase();
+  const status = document.querySelector('.pill.active').dataset.status;
+  const sort = sortBy.value;
+
+  let list = [...tasks];
+  if(subjFilter) list = list.filter(t=> (t.subject||'').toLowerCase().includes(subjFilter) || t.title.toLowerCase().includes(subjFilter));
+  if(status==='pending') list = list.filter(t=>!t.done);
+  if(status==='done') list = list.filter(t=>t.done);
+
+  // sort
+  if(sort==='date'){
+    list.sort((a,b)=>{
+      if(!a.date && !b.date) return 0;
+      if(!a.date) return 1;
+      if(!b.date) return -1;
+      const ta = new Date(a.date + (a.time? 'T'+a.time:'T00:00')).getTime();
+      const tb = new Date(b.date + (b.time? 'T'+b.time:'T00:00')).getTime();
+      return ta - tb;
+    });
+  } else if(sort==='priority'){
+    const val = {high:0, medium:1, low:2};
+    list.sort((a,b)=> val[a.priority] - val[b.priority]);
+  }
+
+  taskListEl.innerHTML = '';
+  if(list.length===0){ taskListEl.innerHTML = '<div class="small" style="padding:10px">Nenhum trabalho encontrado</div>'; return; }
+
+  for(const t of list){
+    const el = document.createElement('div');
+    el.className = 'task' + (t.done? ' completed':'');
+    // left column
+    const left = document.createElement('div'); left.className='left';
+    const dot = document.createElement('div'); dot.className='dot';
+    if(t.priority==='high') dot.style.background='var(--danger)'; else if(t.priority==='medium') dot.style.background='orange'; else dot.style.background='#94a3b8';
+    left.appendChild(dot);
+
+    const body = document.createElement('div');
+    const title = document.createElement('div'); title.className='title'; title.textContent = t.title;
+    const meta = document.createElement('div'); meta.className='meta';
+    meta.innerHTML = `<span>${t.subject || 'Geral'}</span> · <span>${formatDateLabel(t.date, t.time)}</span> · <span>${t.priority}</span>`;
+    if(t.desc) meta.innerHTML += `<div class="small" style="margin-top:6px">${t.desc}</div>`;
+    body.appendChild(title); body.appendChild(meta);
+    left.appendChild(body);
+
+    const actions = document.createElement('div'); actions.className='actions';
+    // done button
+    const doneBtn = document.createElement('button'); doneBtn.className='pill'; doneBtn.textContent = t.done? 'Desfazer':'Concluir';
+    doneBtn.onclick = ()=> toggleDone(t.id);
+    actions.appendChild(doneBtn);
+
+    // edit
+    const editBtn = document.createElement('button'); editBtn.className='pill ghost'; editBtn.textContent='Editar';
+    editBtn.onclick = ()=> openEditPrompt(t);
+    actions.appendChild(editBtn);
+
+    // delete
+    const delBtn = document.createElement('button'); delBtn.className='pill ghost'; delBtn.textContent='Excluir';
+    delBtn.onclick = ()=> { if(confirm('Excluir tarefa?')) deleteTask(t.id); };
+    actions.appendChild(delBtn);
+
+    el.appendChild(left); el.appendChild(actions);
+    taskListEl.appendChild(el);
+  }
+}
+
+/* Form handling */
+form.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const title = document.getElementById('title').value.trim();
+  const subject = document.getElementById('subject').value.trim();
+  const date = document.getElementById('date').value || null;
+  const time = document.getElementById('time').value || null;
+  const priority = document.getElementById('priority').value;
+  const desc = document.getElementById('desc').value.trim();
+  if(!title) return alert('Título é obrigatório');
+  addTask({title, subject, date, time, priority, desc});
+  form.reset();
+});
+
+clearBtn.addEventListener('click', ()=> form.reset());
+
+/* Filters */
+filterSubject.addEventListener('input', render);
+statusPills.forEach(p=>{
+  p.addEventListener('click', ()=> {
+    statusPills.forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    render();
+  });
+});
+sortBy.addEventListener('change', render);
+
+/* Edit prompt (simple) */
+function openEditPrompt(task){
+  const newTitle = prompt('Título', task.title);
+  if(newTitle===null) return;
+  const newSubject = prompt('Disciplina', task.subject || '');
+  if(newSubject===null) return;
+  const newDate = prompt('Data (YYYY-MM-DD)', task.date || '');
+  if(newDate===null) return;
+  const newTime = prompt('Hora (HH:MM)', task.time || '');
+  if(newTime===null) return;
+  const newPriority = prompt('Prioridade (low|medium|high)', task.priority || 'medium');
+  if(newPriority===null) return;
+  const newDesc = prompt('Descrição', task.desc || '');
+  if(newDesc===null) return;
+  updateTask(task.id, {title:newTitle, subject:newSubject, date:newDate||null, time:newTime||null, priority:newPriority, desc:newDesc});
+}
+
+/* Export / Import */
+exportBtn.addEventListener('click', ()=>{
+  const dataStr = JSON.stringify(tasks, null, 2);
+  const blob = new Blob([dataStr], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'agenda.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+importBtn.addEventListener('click', ()=>{
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange = ()=> {
+    const f = inp.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=> {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!Array.isArray(data)) throw new Error('Formato inválido');
+        // basic validation: objects with id/title
+        for(const it of data){
+          if(!it.title) throw new Error('Formato inválido (falta title)');
+        }
+        if(confirm('Importar e substituir suas tarefas atuais? OK para substituir, Cancelar para mesclar.')){
+          tasks = data;
+        } else {
+          // merge by id
+          const map = new Map(tasks.map(x=>[x.id,x]));
+          for(const it of data) map.set(it.id, it);
+          tasks = Array.from(map.values());
+        }
+        save(); scheduleAllReminders(); render();
+        alert('Importação concluída');
+      }catch(err){ alert('Não foi possível importar: ' + err.message) }
+    };
+    reader.readAsText(f);
+  };
+  inp.click();
+});
+
+/* Notifications / reminders */
+function askNotificationPermission(){
+  if(!('Notification' in window)) return alert('Seu navegador não suporta notificações.');
+  Notification.requestPermission().then(res=>{
+    if(res==='granted'){ notificationEnabled=true; notifyBtn.textContent = 'Lembretes ativados'; scheduleAllReminders(); alert('Notificações ativadas (enquanto a aba estiver aberta)'); }
+    else { notificationEnabled=false; notifyBtn.textContent = 'Ativar lembretes'; alert('Notificações não permitidas'); }
+  });
+}
+
+notifyBtn.addEventListener('click', askNotificationPermission);
+
+const reminderTimers = new Map();
+
+function scheduleReminderFor(task){
+  // clear old
+  if(reminderTimers.has(task.id)){ clearTimeout(reminderTimers.get(task.id)); reminderTimers.delete(task.id); }
+  if(!notificationEnabled) return;
+  if(!task.date) return;
+  // create target timestamp from date+time (or 00:00)
+  const ts = new Date(task.date + (task.time? 'T'+task.time: 'T00:00')).getTime();
+  const now = Date.now();
+  const diff = ts - now;
+  if(diff <= 0) return; // passado
+  // limit: if diff > 2147483647 (max setTimeout ~24.8 dias) fallback to not schedule or schedule intermediate.
+  const MAX = 2147483647;
+  if(diff > MAX){
+    // schedule a placeholder to re-schedule later (in MAX ms)
+    const id = setTimeout(()=> scheduleReminderFor(task), MAX-1000);
+    reminderTimers.set(task.id, id);
+  } else {
+    const id = setTimeout(()=>{
+      notifyTask(task);
+      reminderTimers.delete(task.id);
+    }, diff);
+    reminderTimers.set(task.id, id);
+  }
+}
+
+function scheduleAllReminders(){
+  // clear all
+  for(const id of reminderTimers.values()) clearTimeout(id);
+  reminderTimers.clear();
+  if(!notificationEnabled) return;
+  for(const t of tasks){ if(!t.done) scheduleReminderFor(t); }
+}
+
+function notifyTask(task){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const title = 'Tarefa: ' + task.title;
+  const body = `${task.subject || 'Geral'} — ${task.priority} — ${formatDateLabel(task.date, task.time)}`;
+  const n = new Notification(title, {body});
+  // when clicked, focus window
+  n.onclick = ()=> { window.focus(); };
+}
+
+/* schedule reminders if permission already granted */
+if('Notification' in window && Notification.permission === 'granted'){
+  notificationEnabled = true;
+  notifyBtn.textContent = 'Lembretes ativados';
+}
+
+/* initial load */
+load();
+
+/* Expose helper for console during dev */
+window._agenda = {tasks, addTask, updateTask, deleteTask};
+
+</script>
+</body>
+</div>
+
+</body>
+</html>
